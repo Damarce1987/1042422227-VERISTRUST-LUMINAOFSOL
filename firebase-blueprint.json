@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "user_profile": {
+      "title": "UserProfile",
+      "description": "Represents a user profile with basic setup",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique user ID" },
+        "email": { "type": "string", "description": "User email address" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "active_account": {
+      "title": "ActiveAccount",
+      "description": "An integrated external platform account or wallet profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier" },
+        "platform": { "type": "string", "description": "Platform name, e.g. Pump.Fun" },
+        "username": { "type": "string", "description": "Username used on the platform" },
+        "profile_url": { "type": "string", "description": "Profile web link" },
+        "wallet_address": { "type": "string", "description": "Solana/other crypto address" },
+        "password": { "type": "string", "description": "Optional credentials or access tags" },
+        "notes": { "type": "string", "description": "User-supplied metadata and annotations" },
+        "userId": { "type": "string", "description": "The owning user ID" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["id", "platform", "username", "profile_url", "userId"]
+    },
+    "ledger_entry": {
+      "title": "LedgerEntry",
+      "description": "A protocol ledger entry registered in the immutable cloud ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Ledger entry UUID" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Registration time" },
+        "type": { "type": "string", "description": "Type of ledger record" },
+        "data": { "type": "string", "description": "JSON payload containing action details" },
+        "prev_hash": { "type": "string", "description": "Hash of the previous entry" },
+        "hash": { "type": "string", "description": "Cryptographic hash of current entry" },
+        "userId": { "type": "string", "description": "The initiating user ID" }
+      },
+      "required": ["id", "timestamp", "type", "data", "hash", "userId"]
+    },
+    "accounting_entry": {
+      "title": "AccountingEntry",
+      "description": "An immutable accounting record representing income or expense",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique entry ID" },
+        "type": { "type": "string", "description": "Type of entry: INGRESO or EGRESO" },
+        "concept": { "type": "string", "description": "Concept context or description" },
+        "amount": { "type": "number", "description": "Transaction amount" },
+        "currency": { "type": "string", "description": "Currency of transaction (USD, COP)" },
+        "category": { "type": "string", "description": "Selected fiscal category" },
+        "approved_by": { "type": "string", "description": "Audit reviewer signee email" },
+        "status": { "type": "string", "description": "State: PENDING_REVIEW, APPROVED, REJECTED, SETTLED" },
+        "reference_invoice": { "type": "string", "description": "Linked invoice or reference" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp of creation" },
+        "userId": { "type": "string", "description": "Initiating operator or user id" }
+      },
+      "required": ["id", "type", "concept", "amount", "currency", "category", "status", "userId"]
+    },
+    "customs_registration": {
+      "title": "CustomsRegistration",
+      "description": "A registered customs declaration item with DIAN Colombian compliance parameters",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique record identifier" },
+        "dian_number": { "type": "string", "description": "Official DIAN declaration certificate number" },
+        "import_export_type": { "type": "string", "description": "Type of transit: IMPORTACION_HARDWARE, EXPORTACION_SOFTWARE, COMPONENTES_LUMINAX" },
+        "description": { "type": "string", "description": "Detailed description of the goods" },
+        "declared_value": { "type": "number", "description": "Declared asset valuation in USD" },
+        "dian_tax": { "type": "number", "description": "Computed DIAN tax levy in USD" },
+        "category": { "type": "string", "description": "Assigned customs category" },
+        "origin_country": { "type": "string", "description": "Source sovereign region" },
+        "destination_country": { "type": "string", "description": "Target sovereign region" },
+        "review_status": { "type": "string", "description": "Customs clearance status: PENDIENTE, APROBADO_DECLARADO, LITIGIO" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Registration audit timestamp" },
+        "userId": { "type": "string", "description": "Initiating customs broker or user id" }
+      },
+      "required": ["id", "dian_number", "import_export_type", "description", "declared_value", "dian_tax", "category", "origin_country", "destination_country", "review_status", "userId"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "user_profile",
+      "description": "Main user records"
+    },
+    "users/{userId}/active_accounts/{accountId}": {
+      "schema": "active_account",
+      "description": "External accounts and secrets linked to a user"
+    },
+    "users/{userId}/ledger/{entryId}": {
+      "schema": "ledger_entry",
+      "description": "User-linked ledger activities"
+    },
+    "users/{userId}/accounting/{entryId}": {
+      "schema": "accounting_entry",
+      "description": "Sovereign cached and synced accounting books"
+    },
+    "users/{userId}/customs/{customsId}": {
+      "schema": "customs_registration",
+      "description": "DIAN and international trade customs registration records"
+    }
+  }
+}

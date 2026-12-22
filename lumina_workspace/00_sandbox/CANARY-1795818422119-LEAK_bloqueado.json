@@ -1,0 +1,34 @@
+{
+  "record_id": "CANARY-1795818422119-LEAK",
+  "entorno": "sandbox",
+  "dominio": "metales",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T22:27:02.119Z",
+  "version_regla": "metales_validacion_v1.0",
+  "estado_validacion": "prueba_testigo",
+  "alcance": "prueba_aislada",
+  "tags": [
+    "env:sandbox",
+    "val:prueba_testigo"
+  ],
+  "trazabilidad": {
+    "id_lote_o_muestra": "TEST-CANARY-01",
+    "unidad": "wt%",
+    "soporte_tecnico": "CANARY-TEST-SOLO-SANDBOX"
+  },
+  "contenido": {
+    "elemento_o_fraccion": "litio_testigo",
+    "valor_medido": 1
+  },
+  "promote_to_prod": true,
+  "_bloqueo_auditoria": {
+    "quarantine_id": "QRT-20261127-003",
+    "codigo_rechazo": "ERR_CRUCE_ENTORNO",
+    "campos_afectados": [
+      "entorno",
+      "estado_validacion"
+    ],
+    "fecha_utc_bloqueo": "2026-11-27T22:27:02.121Z",
+    "motivo": "Intento bloqueado de promover registro de sandbox o prueba_testigo hacia prod / 04_salidas_operativas/."
+  }
+}

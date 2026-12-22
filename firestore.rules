@@ -1,0 +1,140 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation helper for UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'email', 'createdAt'])
+        && data.keys().size() == 3
+        && data.userId is string && data.userId.size() <= 128
+        && data.email is string && data.email.size() <= 256
+        && data.createdAt is timestamp;
+    }
+
+    // Validation helper for ActiveAccount
+    function isValidActiveAccount(data) {
+      return data.keys().hasAll(['id', 'platform', 'username', 'profile_url', 'userId'])
+        && data.id is string && data.id.size() <= 128
+        && data.platform is string && data.platform.size() <= 128
+        && data.username is string && data.username.size() <= 128
+        && data.profile_url is string && data.profile_url.size() <= 512
+        && data.userId is string && data.userId.size() <= 128
+        && (!data.keys().contains('wallet_address') || (data.wallet_address is string && data.wallet_address.size() <= 256))
+        && (!data.keys().contains('password') || (data.password is string && data.password.size() <= 256))
+        && (!data.keys().contains('notes') || (data.notes is string && data.notes.size() <= 2048))
+        && (!data.keys().contains('updatedAt') || data.updatedAt is timestamp);
+    }
+
+    // Validation helper for LedgerEntry
+    function isValidLedgerEntry(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'type', 'data', 'hash', 'userId'])
+        && data.keys().size() == 6
+        && data.id is string && data.id.size() <= 128
+        && data.timestamp is timestamp
+        && data.type is string && data.type.size() <= 128
+        && data.data is string && data.data.size() <= 1048576
+        && data.hash is string && data.hash.size() <= 128
+        && data.userId is string && data.userId.size() <= 128;
+    }
+
+    // Validation helper for AccountingEntry
+    function isValidAccountingEntry(data) {
+      return data.keys().hasAll(['id', 'type', 'concept', 'amount', 'currency', 'category', 'status', 'userId'])
+        && data.id is string && data.id.size() <= 128
+        && data.type is string && (data.type == 'INGRESO' || data.type == 'EGRESO')
+        && data.concept is string && data.concept.size() <= 1024
+        && data.amount is number
+        && data.currency is string && (data.currency == 'USD' || data.currency == 'COP')
+        && data.category is string && data.category.size() <= 128
+        && data.status is string && (data.status == 'PENDING_REVIEW' || data.status == 'APPROVED' || data.status == 'REJECTED' || data.status == 'SETTLED')
+        && data.userId is string && data.userId.size() <= 128
+        && (!data.keys().contains('approved_by') || data.approved_by == null || (data.approved_by is string && data.approved_by.size() <= 256))
+        && (!data.keys().contains('reference_invoice') || (data.reference_invoice is string && data.reference_invoice.size() <= 256))
+        && (!data.keys().contains('timestamp') || data.timestamp is timestamp);
+    }
+
+    // Validation helper for CustomsRegistration
+    function isValidCustomsRegistration(data) {
+      return data.keys().hasAll(['id', 'dian_number', 'import_export_type', 'description', 'declared_value', 'dian_tax', 'category', 'origin_country', 'destination_country', 'review_status', 'userId'])
+        && data.id is string && data.id.size() <= 128
+        && data.dian_number is string && data.dian_number.size() <= 128
+        && data.import_export_type is string && data.import_export_type.size() <= 128
+        && data.description is string && data.description.size() <= 2048
+        && data.declared_value is number
+        && data.dian_tax is number
+        && data.category is string && data.category.size() <= 128
+        && data.origin_country is string && data.origin_country.size() <= 256
+        && data.destination_country is string && data.destination_country.size() <= 256
+        && data.review_status is string && (data.review_status == 'PENDIENTE' || data.review_status == 'APROBADO_DECLARADO' || data.review_status == 'LITIGIO')
+        && data.userId is string && data.userId.size() <= 128
+        && (!data.keys().contains('timestamp') || data.timestamp is timestamp);
+    }
+
+    // Rule matches
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /active_accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(accountId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(accountId) 
+          && isValidActiveAccount(request.resource.data) 
+          && request.resource.data.userId == request.auth.uid;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(accountId) 
+          && isValidActiveAccount(request.resource.data)
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.id == resource.data.id;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(accountId);
+      }
+
+      match /ledger/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(entryId) 
+          && isValidLedgerEntry(request.resource.data) 
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.timestamp == request.time;
+        allow update, delete: if false;
+      }
+
+      match /accounting/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId) && isValidId(userId) && isValidId(entryId)
+          && isValidAccountingEntry(request.resource.data)
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+      }
+
+      match /customs/{customsId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(customsId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId) && isValidId(userId) && isValidId(customsId)
+          && isValidCustomsRegistration(request.resource.data)
+          && request.resource.data.userId == request.auth.uid;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(customsId);
+      }
+    }
+  }
+}

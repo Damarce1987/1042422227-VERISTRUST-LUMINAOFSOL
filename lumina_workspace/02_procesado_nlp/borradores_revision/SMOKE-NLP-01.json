@@ -1,0 +1,16 @@
+{
+  "record_id": "SMOKE-NLP-01",
+  "entorno": "prod",
+  "dominio": "nlp_patrones",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T22:27:02.124Z",
+  "version_regla": "nlp_rules_v1.2",
+  "estado_validacion": "patron_no_validado",
+  "alcance": "senal_preliminar",
+  "trazabilidad": {
+    "id_lote_o_muestra": "NLP-TEST"
+  },
+  "contenido": {
+    "patron": "muestra"
+  }
+}

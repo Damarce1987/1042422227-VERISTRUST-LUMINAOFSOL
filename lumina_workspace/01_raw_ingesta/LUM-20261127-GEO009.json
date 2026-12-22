@@ -1,0 +1,30 @@
+{
+  "record_id": "LUM-20261127-GEO009",
+  "entorno": "prod",
+  "dominio": "geofisica",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T16:44:00-05:00",
+  "version_regla": "geofisica_validacion_v1.0",
+  "estado_validacion": "verificado_tecnico",
+  "alcance": "dominio_tecnico",
+  "fuente_generacion": "medicion_o_ensayo",
+  "trazabilidad": {
+    "id_lote_o_muestra": "LINEA-GEO-09-EST04",
+    "ubicacion_o_canal": "03_dominios_tecnicos/geofisica_y_mediciones/linea_09",
+    "unidad": "Ohm-metro (Ohm*m)",
+    "soporte_tecnico": "Informe de calibración de equipo CAL-GEO-2026-19, control de ruido y correcciones de perfil REG-GEO-09",
+    "historial_pasos": [
+      "ingesta_raw_01",
+      "verificacion_calibracion_y_ruido",
+      "aplicacion_correcciones_y_validacion_v1.0",
+      "promocion_dominio_tecnico"
+    ]
+  },
+  "contenido": {
+    "parametro_medido": "resistividad_aparente",
+    "valor_medido": 142.5,
+    "unidad": "Ohm*m",
+    "estacion_o_perfil": "Perfil 09 / Estación 04",
+    "observacion": "Registro validado con calibración y correcciones aplicadas; requiere contraste geológico integral antes de interpretar estructura o yacimiento."
+  }
+}

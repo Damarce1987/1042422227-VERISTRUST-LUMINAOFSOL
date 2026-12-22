@@ -1,0 +1,32 @@
+{
+  "record_id": "LUM-20261127-REC005",
+  "entorno": "prod",
+  "dominio": "reciclaje",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T16:44:00-05:00",
+  "version_regla": "reciclaje_validacion_v1.0",
+  "estado_validacion": "verificado_tecnico",
+  "alcance": "dominio_tecnico",
+  "fuente_generacion": "medicion_o_ensayo",
+  "trazabilidad": {
+    "id_lote_o_muestra": "LOTE-REC-202611-005",
+    "ubicacion_o_canal": "03_dominios_tecnicos/reciclaje_y_materias/lote_005",
+    "unidad": "kilogramos (kg)",
+    "soporte_tecnico": "Parte de pesaje calibrado PES-2026-042, registro de clasificación y balance de lote BAL-REC-005",
+    "historial_pasos": [
+      "ingesta_raw_01",
+      "verificacion_lote_y_pesaje",
+      "validacion_balance_y_soporte_v1.0",
+      "promocion_dominio_tecnico"
+    ]
+  },
+  "contenido": {
+    "fraccion_evaluada": "fraccion_metalica_recuperada",
+    "masa_entrada_kg": 1000,
+    "masa_recuperada_kg": 760,
+    "masa_rechazo_o_merma_kg": 240,
+    "recuperacion_porcentual": 76,
+    "unidad": "kg",
+    "observacion": "Balance cerrado con soporte de pesaje y clasificación verificado; sujeta a control de impurezas en etapa posterior."
+  }
+}

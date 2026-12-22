@@ -1,0 +1,25 @@
+{
+  "record_id": "SMOKE-NLP-01",
+  "entorno": "prod",
+  "dominio": "nlp_patrones",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T22:27:02.124Z",
+  "version_regla": "nlp_rules_v1.2",
+  "estado_validacion": "verificado_tecnico",
+  "alcance": "senal_preliminar",
+  "trazabilidad": {
+    "id_lote_o_muestra": "NLP-TEST"
+  },
+  "contenido": {
+    "patron": "muestra"
+  },
+  "_bloqueo_auditoria": {
+    "quarantine_id": "QRT-20261127-004",
+    "codigo_rechazo": "ERR_NLP_COMO_TECNICO",
+    "campos_afectados": [
+      "estado_validacion"
+    ],
+    "fecha_utc_bloqueo": "2026-11-27T22:27:02.153Z",
+    "motivo": "Salida de nlp_patrones marcada como verificado_tecnico; rebajada automáticamente a patron_no_validado en 02_procesado_nlp/borradores_revision/."
+  }
+}

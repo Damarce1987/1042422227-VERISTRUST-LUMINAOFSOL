@@ -1,0 +1,30 @@
+{
+  "record_id": "LUM-20261127-MET014",
+  "entorno": "prod",
+  "dominio": "metales",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T16:43:00-05:00",
+  "version_regla": "metales_validacion_v1.0",
+  "estado_validacion": "verificado_tecnico",
+  "alcance": "dominio_tecnico",
+  "fuente_generacion": "medicion_o_ensayo",
+  "trazabilidad": {
+    "id_lote_o_muestra": "MUE-MET-202611-014",
+    "ubicacion_o_canal": "03_dominios_tecnicos/yacimientos_y_metales/lote_014",
+    "unidad": "% en peso (wt%)",
+    "soporte_tecnico": "Certificado de ensayo analítico LAB-2026-884 y cadena de custodia CUST-014",
+    "historial_pasos": [
+      "ingesta_raw_01",
+      "verificacion_cadena_custodia",
+      "validacion_analitica_y_unidades_v1.0",
+      "promocion_dominio_tecnico"
+    ]
+  },
+  "contenido": {
+    "elemento_o_fraccion": "cobre",
+    "valor_medido": 1.85,
+    "unidad": "wt%",
+    "metodo_referencia": "ensayo_analitico_registrado",
+    "observacion": "Registro con soporte analítico y unidad verificados; no equivale a estimación de reserva por sí solo."
+  }
+}

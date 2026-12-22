@@ -1,0 +1,23 @@
+{
+  "record_id": "CANARY-1795818422119-ISO",
+  "entorno": "sandbox",
+  "dominio": "metales",
+  "origen": "local",
+  "fecha_utc": "2026-11-27T22:27:02.119Z",
+  "version_regla": "metales_validacion_v1.0",
+  "estado_validacion": "prueba_testigo",
+  "alcance": "prueba_aislada",
+  "tags": [
+    "env:sandbox",
+    "val:prueba_testigo"
+  ],
+  "trazabilidad": {
+    "id_lote_o_muestra": "TEST-CANARY-01",
+    "unidad": "wt%",
+    "soporte_tecnico": "CANARY-TEST-SOLO-SANDBOX"
+  },
+  "contenido": {
+    "elemento_o_fraccion": "litio_testigo",
+    "valor_medido": 1
+  }
+}

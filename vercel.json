@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/((?!api/|_next/|static/).*)",
+      "destination": "https://luminaofsol.com/$1",
+      "permanent": true
+    }
+  ]
+}

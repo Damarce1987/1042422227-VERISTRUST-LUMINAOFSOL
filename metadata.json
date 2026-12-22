@@ -1,0 +1,12 @@
+{
+  "name": "LuminaX Sovereign Core & APOL Nexus",
+  "description": "Arquitectura hexagonal distribuida de alto rendimiento con liquidación APOL, protocolo ético de Privacidad del Yo, agentes de gobernanza Ojos del Ángel / Optimus Prime, y motor tributario DIAN 2026.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

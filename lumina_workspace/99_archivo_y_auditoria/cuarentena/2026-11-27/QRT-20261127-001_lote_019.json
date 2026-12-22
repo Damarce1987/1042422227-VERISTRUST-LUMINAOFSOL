@@ -1,0 +1,28 @@
+{
+  "quarantine_id": "QRT-20261127-001",
+  "fecha_utc": "2026-11-27T16:45:00-05:00",
+  "record_id": "LUM-20261127-MET019",
+  "entorno_detectado": "prod",
+  "dominio_detectado": "metales",
+  "origen": "local",
+  "ruta_original": "01_raw_ingesta/registros_tecnicos/lote_019.json",
+  "ruta_cuarentena": "99_archivo_y_auditoria/cuarentena/2026-11-27/QRT-20261127-001_lote_019.json",
+  "codigo_rechazo": "ERR_SOPORTE_TECNICO_FALTANTE",
+  "campos_afectados": [
+    "trazabilidad.unidad",
+    "trazabilidad.soporte_tecnico"
+  ],
+  "version_validador": "registro-estandar.v1",
+  "estado_resolucion": "pendiente_correccion",
+  "detalle": "Registro marcado como verificado_tecnico sin unidad ni soporte_tecnico.",
+  "_bloqueo_auditoria": {
+    "quarantine_id": "QRT-20261127-001",
+    "codigo_rechazo": "ERR_SOPORTE_TECNICO_FALTANTE",
+    "campos_afectados": [
+      "trazabilidad.unidad",
+      "trazabilidad.soporte_tecnico"
+    ],
+    "fecha_utc_bloqueo": "2026-11-27T16:45:00-05:00",
+    "motivo": "Registro marcado como verificado_tecnico sin unidad ni soporte_tecnico."
+  }
+}

@@ -1,0 +1,417 @@
+// Prisma Schema for LuminaX Sovereign Core & APOL Nexus
+// Datasource: Neon PostgreSQL Serverless
+// Generator: prisma-client-js
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// B2B Enterprise Company Entity
+model Company {
+  id               String          @id @default(uuid())
+  nit              String          @unique
+  name             String
+  sector           String
+  contactEmail     String
+  phone            String?
+  apolStatus       ApolStatus      @default(EN_ONBOARDING)
+  dianCompliance   DianStatus      @default(AL_DIA)
+  monthlyVolumeUSD Decimal         @default(0.0) @db.Decimal(18, 2)
+  did              String          @unique
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  contacts         Contact[]
+  calendarEvents   CalendarEvent[]
+  invoices         InvoiceCUFE[]
+
+  @@map("companies")
+}
+
+// Enterprise Contact with W3C DID & ZKP Verification
+model Contact {
+  id          String   @id @default(uuid())
+  companyId   String
+  name        String
+  role        String
+  email       String   @unique
+  w3cDid      String   @unique
+  zkpVerified Boolean  @default(false)
+  lastSeen    DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("contacts")
+}
+
+// B2B Fiscal & Governance Calendar Events
+model CalendarEvent {
+  id          String        @id @default(uuid())
+  companyId   String?
+  title       String
+  category    EventCategory @default(APOL_REBALANCE)
+  date        DateTime
+  time        String
+  location    String
+  status      EventStatus   @default(PROGRAMADO)
+  createdAt   DateTime      @default(now())
+
+  company     Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@map("calendar_events")
+}
+
+// DIAN 2026 Res. 000240 & CUFE SHA-256 Ledger
+model InvoiceCUFE {
+  id              String      @id @default(uuid())
+  invoiceNumber   String      @unique
+  companyId       String?
+  nitEmisor       String
+  nitAdquiriente  String
+  valFactura      Decimal     @db.Decimal(18, 2)
+  valIva          Decimal     @db.Decimal(18, 2)
+  valTotal        Decimal     @db.Decimal(18, 2)
+  cufeSha256      String      @unique
+  estadoDian      String      @default("VALIDADA_PREVIO")
+  resolucion      String      @default("000240_2026")
+  alertaUiaf      String?     // JSON description of UIAF threshold ($150 / $450 USD)
+  emittedAt       DateTime    @default(now())
+
+  company         Company?    @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@map("invoices_cufe")
+}
+
+enum ApolStatus {
+  INTEGRADO_RL
+  EN_ONBOARDING
+  SUSPENDIDO
+}
+
+enum DianStatus {
+  AL_DIA
+  ALERTA_UIAF
+  AUDITORIA_ACTIVA
+}
+
+enum EventCategory {
+  DIAN_CIERRE
+  AUDITORIA_KAFKA
+  APOL_REBALANCE
+  ZKP_CEREMONY
+  JUNTA_B2B
+}
+
+enum EventStatus {
+  PROGRAMADO
+  EN_CURSO
+  CONCLUIDO
+}
+
+// ============================================================================
+// LUMINA BRIDGE + VERITRUST MVP 1.0 (FROZEN ARCHITECTURAL SCHEMA — SOLANA ONLY)
+// ============================================================================
+
+enum Role {
+  SUPER_ADMIN
+  AUDITOR
+  TESORERIA
+  COMPRAS
+  CONSULTA
+}
+
+enum WorkflowState {
+  BORRADOR
+  DOCUMENTADO
+  VALIDADO
+  APROBADO
+  PAGADO
+  CONCILIADO
+  AUDITADO
+  CERRADO
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum BlockchainNetwork {
+  SOLANA
+}
+
+enum BridgeStatus {
+  CREATED
+  QUOTED
+  SIGNED
+  SOURCE_CONFIRMED
+  BRIDGING
+  DESTINATION_CONFIRMED
+  SETTLED
+  FAILED
+}
+
+enum SettlementType {
+  SUPPLIER_PAYMENT
+  TREASURY_TRANSFER
+  INVENTORY_PURCHASE
+  CLOUD_PAYMENT
+  INTERNAL_TRANSFER
+}
+
+enum EvidenceType {
+  FACTURA_PDF
+  CUFE_DIAN
+  XML_FE
+  ORDEN_COMPRA
+  REMISION
+  INVENTARIO_SKU
+  EGRESO_CONTABLE
+  COMPROBANTE_PAGO
+  EXTRACTO_BANCARIO
+  ACTA_AUDITORIA
+  BLOCKCHAIN_SETTLEMENT
+}
+
+model User {
+  id              String        @id @default(uuid())
+  email           String        @unique
+  passwordHash    String
+  fullName        String
+  role            Role
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  approvals       PPRApproval[]
+  wallets         Wallet[]
+  createdInvoices Invoice[]     @relation("InvoiceCreatedBy")
+  updatedInvoices Invoice[]     @relation("InvoiceUpdatedBy")
+  auditLogs       PPRAuditLog[]
+
+  @@index([role])
+  @@index([active])
+}
+
+model Supplier {
+  id           String    @id @default(uuid())
+  nit          String    @unique
+  businessName String
+  email        String?
+  phone        String?
+  address      String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  invoices     Invoice[]
+
+  @@index([nit])
+  @@index([businessName])
+}
+
+model Invoice {
+  id                String     @id @default(uuid())
+  invoiceNumber     String     @unique
+  cufe              String     @unique
+  supplierId        String
+  createdById       String?
+  updatedById       String?
+  issueDate         DateTime
+  dueDate           DateTime?
+  currency          String
+  grossAmount       Decimal    @db.Decimal(18, 2)
+  withholdingAmount Decimal    @db.Decimal(18, 2)
+  netAmount         Decimal    @db.Decimal(18, 2)
+  xmlUrl            String?
+  pdfUrl            String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  deletedAt         DateTime?
+
+  supplier          Supplier   @relation(fields: [supplierId], references: [id])
+  createdBy         User?      @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
+  updatedBy         User?      @relation("InvoiceUpdatedBy", fields: [updatedById], references: [id])
+  pprRecord         PPRRecord?
+
+  @@index([supplierId])
+  @@index([cufe])
+  @@index([invoiceNumber])
+  @@index([issueDate])
+}
+
+model PPRRecord {
+  id               String             @id @default(uuid())
+  pprNumber        String             @unique
+  veritrustId      String             @unique
+  verificationCode String?            @unique
+  workflowState    WorkflowState
+  riskLevel        RiskLevel
+  auditScore       Int                @default(0)
+  documentHash     String?
+  veritrustHash    String?
+  invoiceId        String             @unique
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  deletedAt        DateTime?
+
+  invoice          Invoice            @relation(fields: [invoiceId], references: [id])
+  evidence         PPREvidence[]
+  approvals        PPRApproval[]
+  auditLogs        PPRAuditLog[]
+  settlements      SettlementRecord[]
+
+  @@index([workflowState])
+  @@index([riskLevel])
+  @@index([invoiceId])
+  @@index([veritrustId])
+}
+
+model PPREvidence {
+  id           String       @id @default(uuid())
+  pprId        String
+  evidenceType EvidenceType
+  fileUrl      String
+  hashSha256   String
+  verified     Boolean      @default(false)
+  uploadedAt   DateTime     @default(now())
+
+  ppr          PPRRecord    @relation(fields: [pprId], references: [id])
+
+  @@index([pprId])
+  @@index([evidenceType])
+  @@index([verified])
+}
+
+model PPRApproval {
+  id           String         @id @default(uuid())
+  pprId        String
+  approvalRole Role
+  status       ApprovalStatus
+  comments     String?
+  approvedAt   DateTime?
+  approvedById String?
+
+  ppr          PPRRecord      @relation(fields: [pprId], references: [id])
+  approvedBy   User?          @relation(fields: [approvedById], references: [id])
+
+  @@index([status])
+  @@index([approvalRole])
+}
+
+model PPRAuditLog {
+  id            String         @id @default(uuid())
+  pprId         String
+  performedById String?
+  action        String
+  oldState      WorkflowState?
+  newState      WorkflowState?
+  createdAt     DateTime       @default(now())
+
+  ppr           PPRRecord      @relation(fields: [pprId], references: [id])
+  performedBy   User?          @relation(fields: [performedById], references: [id])
+
+  @@index([pprId])
+  @@index([createdAt])
+}
+
+model Wallet {
+  id                   String           @id @default(uuid())
+  ownerId              String
+  network              BlockchainNetwork @default(SOLANA)
+  address              String           @unique
+  label                String?
+  active               Boolean          @default(true)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  deletedAt            DateTime?
+
+  owner                User             @relation(fields: [ownerId], references: [id])
+  sourceTransfers      BridgeTransfer[] @relation("SourceWallet")
+  destinationTransfers BridgeTransfer[] @relation("DestinationWallet")
+
+  @@index([network])
+  @@index([active])
+}
+
+model BridgeQuote {
+  id                 String            @id @default(uuid())
+  requestHash        String            @unique
+  sourceNetwork      BlockchainNetwork @default(SOLANA)
+  destinationNetwork BlockchainNetwork @default(SOLANA)
+  sourceToken        String
+  destinationToken   String
+  sourceAmount       Decimal           @db.Decimal(36, 18)
+  estimatedAmount    Decimal           @db.Decimal(36, 18)
+  bridgeFee          Decimal           @db.Decimal(36, 18)
+  quoteResponse      Json?
+  expiresAt          DateTime
+  createdAt          DateTime          @default(now())
+  deletedAt          DateTime?
+
+  transfers          BridgeTransfer[]
+
+  @@index([sourceNetwork])
+  @@index([destinationNetwork])
+  @@index([createdAt])
+  @@index([expiresAt])
+}
+
+model BridgeTransfer {
+  id                  String            @id @default(uuid())
+  quoteId             String
+  sourceWalletId      String?
+  destinationWalletId String?
+  status              BridgeStatus
+  sourceTxHash        String?
+  destinationTxHash   String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  deletedAt           DateTime?
+
+  quote               BridgeQuote       @relation(fields: [quoteId], references: [id])
+  sourceWallet        Wallet?           @relation("SourceWallet", fields: [sourceWalletId], references: [id])
+  destinationWallet   Wallet?           @relation("DestinationWallet", fields: [destinationWalletId], references: [id])
+  settlement          SettlementRecord?
+
+  @@index([status])
+  @@index([sourceTxHash])
+  @@index([destinationTxHash])
+  @@index([createdAt])
+}
+
+model SettlementRecord {
+  id               String         @id @default(uuid())
+  bridgeTransferId String         @unique
+  pprRecordId      String?
+  settlementType   SettlementType
+  amount           Decimal        @db.Decimal(18, 2)
+  currency         String
+  settlementHash   String         @unique
+  veritrustHash    String?
+  settledAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+
+  bridgeTransfer   BridgeTransfer @relation(fields: [bridgeTransferId], references: [id])
+  pprRecord        PPRRecord?     @relation(fields: [pprRecordId], references: [id])
+
+  @@index([settlementType])
+  @@index([settledAt])
+  @@index([pprRecordId])
+}
