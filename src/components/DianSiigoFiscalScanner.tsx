@@ -35,6 +35,7 @@ import {
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DianHabilitacionTestSetPanel } from './DianHabilitacionTestSetPanel';
+import { AnmAnnaMineriaPanel } from './AnmAnnaMineriaPanel';
 
 interface ComplianceRule {
   ruleId: string;
@@ -235,7 +236,7 @@ export interface DianSiigoFiscalScannerProps {
   onSwitchTab?: (tab: string) => void;
   compactWidgetOnly?: boolean;
   onNavigateToFull?: () => void;
-  defaultSection?: 'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion';
+  defaultSection?: 'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm';
   onPaymentSettled?: () => void;
   syncVersion?: number;
 }
@@ -253,7 +254,7 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [scanStep, setScanStep] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion'>(defaultSection);
+  const [activeSection, setActiveSection] = useState<'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm'>(defaultSection);
   const [invoiceFilter, setInvoiceFilter] = useState<'ALL' | 'PENDING' | 'PAID'>('ALL');
   const [urgencyFilter, setUrgencyFilter] = useState<'ALL' | 'IMMEDIATE' | 'UPCOMING' | 'SETTLED'>('ALL');
   
@@ -1260,6 +1261,18 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
           <ShieldCheck className="w-3.5 h-3.5" />
           6. Set de Pruebas DIAN (Paso a Paso)
         </button>
+
+        <button
+          onClick={() => setActiveSection('anm')}
+          className={`px-4 py-2 text-xs font-mono font-bold rounded-lg transition-all flex items-center gap-2 shrink-0 ${
+            activeSection === 'anm'
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35 shadow-sm'
+              : 'text-amber-300/80 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          7. Registro ANM (AnnA Minería)
+        </button>
       </div>
 
       {/* ========================================================================= */}
@@ -1889,6 +1902,18 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
         <DianHabilitacionTestSetPanel
           onNotifySuccess={notifySuccess}
           onNotifyError={notifyError}
+        />
+      )}
+
+      {/* ========================================================================= */}
+      {/* SECTION 7: REGISTRO ANM / ANNA MINERÍA (USUARIO OFICIAL 108148)           */}
+      {/* ========================================================================= */}
+      {activeSection === 'anm' && (
+        <AnmAnnaMineriaPanel
+          onNotify={(msg, type) => {
+            if (type === 'error') notifyError(msg);
+            else notifySuccess(msg);
+          }}
         />
       )}
       </>

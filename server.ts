@@ -52,6 +52,12 @@ import {
   stageNextTestDocument,
   updateDianHabilitacionConfig,
 } from "./src/server/dianTestSetEngine";
+import {
+  addAnmMilestoneEvent,
+  ensureAnmRegistrySchema,
+  getAnmRegistryStatus,
+  updateAnmAccountProfile,
+} from "./src/server/anmRegistryEngine";
 
 function openHealthyDatabase(dbFilename: string): Database.Database {
   const dbPath = path.join(process.cwd(), dbFilename);
@@ -8125,6 +8131,37 @@ ${fakeKey}
         actorEmail: req.body?.operatorEmail,
       });
       res.json({ success: true, ...updated, ...getDianTestSetStatus(db) });
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  // =========================================================================
+  // ANM — ANNA MINERÍA: REGISTRO REAL DE USUARIO (SIN ALMACENAR CONTRASEÑAS)
+  // =========================================================================
+  ensureAnmRegistrySchema(db);
+
+  app.get("/api/compliance/anm/status", (_req, res) => {
+    try {
+      res.json({ success: true, ...getAnmRegistryStatus(db) });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.put("/api/compliance/anm/profile", (req, res) => {
+    try {
+      const updated = updateAnmAccountProfile(db, req.body || {}, req.body?.operatorEmail);
+      res.json({ success: true, ...updated, ...getAnmRegistryStatus(db) });
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  app.post("/api/compliance/anm/events", (req, res) => {
+    try {
+      const created = addAnmMilestoneEvent(db, req.body || {}, req.body?.operatorEmail);
+      res.json({ success: true, ...created, ...getAnmRegistryStatus(db) });
     } catch (err: any) {
       res.status(err?.statusCode || 400).json({ success: false, error: err.message });
     }

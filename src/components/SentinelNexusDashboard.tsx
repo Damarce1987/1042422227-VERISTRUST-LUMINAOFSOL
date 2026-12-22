@@ -239,6 +239,38 @@ export const SentinelNexusDashboard: React.FC<SentinelNexusProps> = ({ tveiStatu
     { id: 'ANM-001', title: 'ATL-A1 Sabanalarga', mineral: 'Litio & Cuarzo', state: 'CONCESIÓN_APROBADA', area: '142 Hectáreas', supervisor: 'J. Cabana' },
     { id: 'ANM-002', title: 'Tubará ATL-B2', mineral: 'Cobre de Alta Pureza', state: 'EVALUACIÓN_TÉCNICA', area: '85 Hectáreas', supervisor: 'A. Herrera' }
   ]);
+  const [anmProfile, setAnmProfile] = useState<{
+    client_id: string;
+    event_id: string;
+    client_name: string;
+    account_status_label: string;
+    registered_at_co: string;
+    source_email: string;
+    completionPct: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/compliance/anm/status')
+      .then((r) => r.json())
+      .then((json) => {
+        if (active && json?.success && json.profile) {
+          setAnmProfile({
+            client_id: json.profile.client_id,
+            event_id: json.profile.event_id,
+            client_name: json.profile.client_name,
+            account_status_label: json.profile.account_status_label,
+            registered_at_co: json.profile.registered_at_co,
+            source_email: json.profile.source_email,
+            completionPct: json.progress?.completionPct ?? 20,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   
   // SIC Patent (SIPI Clase 9 / 42)
   const [sicPatentType, setSicPatentType] = useState('Clase 42 (SaaS Inteligente / Software Nexus-Core)');
@@ -3073,7 +3105,20 @@ export const SentinelNexusDashboard: React.FC<SentinelNexusProps> = ({ tveiStatu
                       
                       {/* ANM SECTION */}
                       <div className="space-y-2 bg-transparent p-0">
-                        <label className="text-[9.5px] font-bold text-gray-500 block uppercase font-mono">ANM - Registro de Títulos Activos</label>
+                        <label className="text-[9.5px] font-bold text-gray-500 block uppercase font-mono">ANM - Cuenta Real AnnA Minería</label>
+                        {anmProfile && (
+                          <div className="p-2.5 bg-amber-950/20 border border-amber-500/30 rounded-xl space-y-1 font-mono text-[9.5px]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-amber-300 font-bold">Usuario #{anmProfile.client_id}</span>
+                              <span className="text-emerald-400 font-bold">{anmProfile.completionPct}%</span>
+                            </div>
+                            <div className="text-white font-semibold truncate">{anmProfile.client_name}</div>
+                            <div className="text-gray-300">Evento: <span className="text-cyan-300">{anmProfile.event_id}</span></div>
+                            <div className="text-amber-200">{anmProfile.account_status_label}</div>
+                            <div className="text-[9px] text-gray-400">Clave temporal NO almacenada. Activa desde {anmProfile.source_email}.</div>
+                          </div>
+                        )}
+                        <label className="text-[9.5px] font-bold text-gray-500 block uppercase font-mono pt-1">ANM - Registro de Títulos Activos</label>
                         <select
                           value={anmSelectedTitle}
                           onChange={(e) => {
