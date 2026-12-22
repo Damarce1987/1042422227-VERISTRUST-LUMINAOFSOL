@@ -36,6 +36,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { DianHabilitacionTestSetPanel } from './DianHabilitacionTestSetPanel';
 import { AnmAnnaMineriaPanel } from './AnmAnnaMineriaPanel';
+import { RealIntegrationsAuditPanel } from './RealIntegrationsAuditPanel';
 
 interface ComplianceRule {
   ruleId: string;
@@ -236,7 +237,7 @@ export interface DianSiigoFiscalScannerProps {
   onSwitchTab?: (tab: string) => void;
   compactWidgetOnly?: boolean;
   onNavigateToFull?: () => void;
-  defaultSection?: 'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm';
+  defaultSection?: 'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm' | 'reality';
   onPaymentSettled?: () => void;
   syncVersion?: number;
 }
@@ -254,7 +255,7 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [scanStep, setScanStep] = useState<number>(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm'>(defaultSection);
+  const [activeSection, setActiveSection] = useState<'to_pay' | 'invoices' | 'inventory' | 'taxes' | 'rules' | 'habilitacion' | 'anm' | 'reality'>(defaultSection);
   const [invoiceFilter, setInvoiceFilter] = useState<'ALL' | 'PENDING' | 'PAID'>('ALL');
   const [urgencyFilter, setUrgencyFilter] = useState<'ALL' | 'IMMEDIATE' | 'UPCOMING' | 'SETTLED'>('ALL');
   
@@ -1273,6 +1274,18 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
           <Building2 className="w-3.5 h-3.5" />
           7. Registro ANM (AnnA Minería)
         </button>
+
+        <button
+          onClick={() => setActiveSection('reality')}
+          className={`px-4 py-2 text-xs font-mono font-bold rounded-lg transition-all flex items-center gap-2 shrink-0 ${
+            activeSection === 'reality'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 shadow-sm'
+              : 'text-emerald-300/80 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          8. Estado Real &amp; GitBook
+        </button>
       </div>
 
       {/* ========================================================================= */}
@@ -1910,6 +1923,18 @@ export const DianSiigoFiscalScanner: React.FC<DianSiigoFiscalScannerProps> = ({
       {/* ========================================================================= */}
       {activeSection === 'anm' && (
         <AnmAnnaMineriaPanel
+          onNotify={(msg, type) => {
+            if (type === 'error') notifyError(msg);
+            else notifySuccess(msg);
+          }}
+        />
+      )}
+
+      {/* ========================================================================= */}
+      {/* SECTION 8: AUDITORÍA REAL VS SIMULADO + CONECTOR GITBOOK                  */}
+      {/* ========================================================================= */}
+      {activeSection === 'reality' && (
+        <RealIntegrationsAuditPanel
           onNotify={(msg, type) => {
             if (type === 'error') notifyError(msg);
             else notifySuccess(msg);

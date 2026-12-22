@@ -58,6 +58,18 @@ import {
   getAnmRegistryStatus,
   updateAnmAccountProfile,
 } from "./src/server/anmRegistryEngine";
+import {
+  ensureGitBookSchema,
+  runRealityAudit,
+  updateGitBookConfig,
+} from "./src/server/realityAuditEngine";
+import {
+  buildDianLedgerExportPayload,
+  generateDianLedgerExport,
+  type DianExportFormat,
+  type DianExportScope,
+} from "./src/server/dianLedgerExportEngine";
+import { validateDianXml } from "./src/lib/dianXmlValidator";
 
 function openHealthyDatabase(dbFilename: string): Database.Database {
   const dbPath = path.join(process.cwd(), dbFilename);
@@ -8164,6 +8176,102 @@ ${fakeKey}
       res.json({ success: true, ...created, ...getAnmRegistryStatus(db) });
     } catch (err: any) {
       res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  // =========================================================================
+  // AUDITORÍA REAL VS SIMULADO (SOLANA · DIAN · ANM · QR/BRIDGE · GITBOOK)
+  // =========================================================================
+  ensureGitBookSchema(db);
+
+  app.get("/api/compliance/reality-audit", async (_req, res) => {
+    try {
+      const audit = await runRealityAudit(db);
+      res.json({ success: true, ...audit });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.put("/api/compliance/gitbook-config", async (req, res) => {
+    try {
+      const updated = updateGitBookConfig(db, req.body || {}, req.body?.operatorEmail);
+      const audit = await runRealityAudit(db);
+      res.json({ success: true, ...updated, ...audit });
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  // =========================================================================
+  // GENERAL LEDGER EXPORT: OFFICIAL DIAN XML (UBL 2.1) & JSON
+  // =========================================================================
+  app.get("/api/ledger/export/dian/preview", (req, res) => {
+    try {
+      const scope: DianExportScope = req.query.scope === "all" ? "all" : "verified";
+      const from = typeof req.query.from === "string" ? req.query.from : undefined;
+      const to = typeof req.query.to === "string" ? req.query.to : undefined;
+      const payload = buildDianLedgerExportPayload(db, { scope, from, to, recordAudit: false });
+      res.json({ success: true, ...payload });
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  app.get("/api/ledger/export/dian", (req, res) => {
+    try {
+      const formatParam = String(req.query.format || "json").toLowerCase();
+      if (formatParam !== "xml" && formatParam !== "json") {
+        return res.status(400).json({
+          success: false,
+          error: 'Formato inválido. Usa format=xml o format=json.',
+        });
+      }
+      const format: DianExportFormat = formatParam;
+      const scope: DianExportScope = req.query.scope === "all" ? "all" : "verified";
+      const from = typeof req.query.from === "string" ? req.query.from : undefined;
+      const to = typeof req.query.to === "string" ? req.query.to : undefined;
+
+      const exported = generateDianLedgerExport(db, format, {
+        scope,
+        from,
+        to,
+        recordAudit: true,
+      });
+
+      res.setHeader("Content-Type", exported.contentType);
+      res.setHeader("Content-Disposition", `attachment; filename="${exported.filename}"`);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("X-DIAN-Payload-SHA256", exported.payload.integrity.payloadSha256);
+      if (exported.ledgerHash) {
+        res.setHeader("X-Lumina-Ledger-Hash", exported.ledgerHash);
+      }
+      res.send(exported.content);
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  app.post("/api/ledger/export/dian/validate", (req, res) => {
+    try {
+      const xml = req.body?.xml;
+      if (typeof xml !== "string" || !xml.trim()) {
+        return res.status(400).json({
+          success: false,
+          error: 'Debes enviar el campo "xml" como texto no vacío.',
+        });
+      }
+      if (Buffer.byteLength(xml, "utf8") > 2 * 1024 * 1024) {
+        return res.status(413).json({
+          success: false,
+          error: "El documento XML supera el límite seguro de 2 MB.",
+        });
+      }
+      const xmlSha256 = crypto.createHash("sha256").update(xml, "utf8").digest("hex");
+      const report = validateDianXml(xml, { xmlSha256 });
+      res.json({ success: true, ...report });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
     }
   });
 

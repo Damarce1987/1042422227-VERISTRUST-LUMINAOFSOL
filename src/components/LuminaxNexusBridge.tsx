@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { QRCodeSVG } from 'qrcode.react';
 import { 
   QrCode, 
   Smartphone, 
@@ -639,28 +640,24 @@ export const LuminaxNexusBridge: React.FC = () => {
               </div>
             </div>
 
-            {/* Simulated Dynamic QR Display */}
-            <div className="p-4 rounded-2xl bg-black/50 border border-white/10 flex flex-col items-center text-center">
+            {/* Real Scannable Dynamic QR Display (ISO/IEC 18004) */}
+            <div className="p-4 rounded-2xl bg-black/50 border border-cyan-500/20 flex flex-col items-center text-center">
               <div className="p-3 bg-white rounded-2xl shadow-lg mb-2 relative">
-                {/* Visual Representation of QR */}
-                <div className="w-36 h-36 border-4 border-black p-2 flex flex-col justify-between bg-white text-black font-mono text-[8px]">
-                  <div className="flex justify-between">
-                    <div className="w-8 h-8 bg-black rounded-sm" />
-                    <div className="w-8 h-8 bg-black rounded-sm" />
-                  </div>
-                  <div className="text-center font-bold tracking-tighter">
-                    LUMINAX NEXUS
-                    <div className="text-[7px] text-gray-600">ID: {Date.now().toString().slice(-4)}</div>
-                  </div>
-                  <div className="flex justify-between items-end">
-                    <div className="w-8 h-8 bg-black rounded-sm" />
-                    <div className="w-4 h-4 bg-cyan-600 rounded-sm" />
-                  </div>
-                </div>
+                <QRCodeSVG
+                  value={JSON.stringify({
+                    protocol: 'LUMINAX-NEXUS-POS-V2',
+                    merchant: qrMerchant,
+                    amount: Number(qrAmount) || 0,
+                    currency: qrCurrency,
+                    origin: typeof window !== 'undefined' ? window.location.origin : '',
+                  })}
+                  size={156}
+                  level="M"
+                />
               </div>
 
-              <span className="text-[10px] text-gray-400 font-mono">
-                QR Dinámico Válido por 3:00 min • Acepta Nequi, PSE, Tarjetas & Cripto
+              <span className="text-[10px] text-emerald-400 font-mono font-semibold">
+                QR Real Escaneable (ISO/IEC 18004) · {qrMerchant} · {qrAmount || 0} {qrCurrency}
               </span>
             </div>
 

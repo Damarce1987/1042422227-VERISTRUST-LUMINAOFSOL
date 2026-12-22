@@ -49,6 +49,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { fetchJSON } from '../lib/fetchJSON';
 import { generateUblXml } from '../lib/dian-ubl';
 import { LuminaNexusArchitecturePanel } from './LuminaNexusArchitecturePanel';
+import { QRCodeSVG } from 'qrcode.react';
 
 const Card = ({ children, className = "", id }: { children: React.ReactNode, className?: string, id?: string }) => (
   <div id={id} className={`bg-[#0f1013] border border-white/5 rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 hover:border-white/10 ${className}`}>
@@ -1563,17 +1564,23 @@ export const LuminaBridgeDashboard: React.FC<LuminaBridgeDashboardProps> = ({
                           </p>
                         </div>
 
-                        {/* Camera Scanner Simulation viewport */}
-                        <div className="relative aspect-video w-full bg-[#111] rounded-xl border border-white/10 overflow-hidden flex flex-col items-center justify-center text-center p-3 select-none">
-                          {/* Animated Scan Line */}
-                          <div className="absolute inset-x-0 h-0.5 bg-emerald-500/70 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-bounce" style={{animationDuration: '3s'}} />
-                          
-                          <div className="absolute inset-4 border border-dashed border-emerald-500/40 rounded-lg flex flex-col items-center justify-center p-2">
-                            <QrCode className="w-8 h-8 text-emerald-500/30 animate-pulse mb-1" />
-                            <span className="text-[7.5px] text-emerald-400 tracking-wider uppercase font-extrabold animate-pulse font-mono">
-                              Enfocando Lente JIT ACH...
-                            </span>
+                        {/* Real Scannable POS QR Preview */}
+                        <div className="relative w-full bg-[#111] rounded-xl border border-emerald-500/20 overflow-hidden flex flex-col items-center justify-center text-center p-3 gap-2">
+                          <div className="bg-white p-2 rounded-lg shadow">
+                            <QRCodeSVG
+                              value={JSON.stringify({
+                                protocol: 'LUMINA-BRIDGE-POS-V1',
+                                store: rnScannedStore,
+                                mode: 'JIT_ACH_CHECKOUT',
+                                origin: typeof window !== 'undefined' ? window.location.origin : '',
+                              })}
+                              size={112}
+                              level="M"
+                            />
                           </div>
+                          <span className="text-[8.5px] text-emerald-400 tracking-wider uppercase font-extrabold font-mono">
+                            QR Real Escaneable · Terminal {rnScannedStore}
+                          </span>
                         </div>
 
                         {/* Scanner Select Store config */}
@@ -1715,16 +1722,18 @@ export const LuminaBridgeDashboard: React.FC<LuminaBridgeDashboardProps> = ({
                           </p>
                         </div>
 
-                        {/* Big simulated checkout QR pattern */}
-                        <div className="mx-auto w-24 h-24 bg-white border border-emerald-500 rounded-xl flex items-center justify-center p-2 relative my-2">
-                          <div className="grid grid-cols-4 gap-1 w-full h-full p-1 bg-white select-none">
-                            {Array.from({length: 16}).map((_, i) => (
-                              <div 
-                                key={i} 
-                                className={`rounded-sm ${(i*9 + 17) % 5 === 0 || i % 2 === 0 ? 'bg-black' : 'bg-slate-100'} ${rnIsAuthorizingPayment ? 'animate-pulse bg-emerald-600' : ''}`} 
-                              />
-                            ))}
-                          </div>
+                        {/* Real scannable checkout QR code (ISO/IEC 18004) */}
+                        <div className="mx-auto bg-white border-2 border-emerald-500 rounded-xl flex items-center justify-center p-2.5 my-2 shadow-lg">
+                          <QRCodeSVG
+                            value={JSON.stringify({
+                              protocol: 'LUMINA-BRIDGE-SETTLEMENT-V1',
+                              store: rnScannedStore,
+                              amountCop: rnRedeemAmountCop,
+                              cufe: computedRnCufe || 'PENDING-CUFE',
+                            })}
+                            size={128}
+                            level="M"
+                          />
                         </div>
 
                         <div className="text-[10px] font-sans text-slate-300 leading-tight space-y-1 font-mono">
