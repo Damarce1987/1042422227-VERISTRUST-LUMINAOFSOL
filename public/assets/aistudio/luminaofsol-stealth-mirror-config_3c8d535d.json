@@ -1,0 +1,60 @@
+{
+  "network": {
+    "name": "LuminaOfSol Blockchain Network",
+    "environment": "mainnet-beta",
+    "mode": "stealth-mirror",
+    "node_rpc_endpoints": {
+      "primary_base_chain": "wss://rpc-stealth.luminaofsol.local/v1/base",
+      "secondary_support_chain": "wss://rpc-stealth.luminaofsol.local/v1/support",
+      "health_check_interval_ms": 5000
+    },
+    "handshake_protocol": {
+      "type": "Stealth-Mirror-v1",
+      "session_key_algorithm": "Ed25519-Ephemeral",
+      "transport_encryption": "TLS-1.3-Noise-IK",
+      "session_ttl_seconds": 900,
+      "auto_rotate_keys": true
+    }
+  },
+  "privacy_and_zero_footprint": {
+    "ram_only_processing": true,
+    "persist_to_disk": false,
+    "disable_local_storage": true,
+    "disable_cookies": true,
+    "zeroize_on_drop": true,
+    "visibility_state": "null-visibility",
+    "on_demand_visibility_protocol": true,
+    "ephemeral_data_shards": {
+      "enabled": true,
+      "shard_count": 4,
+      "purge_after_block_finality": true
+    }
+  },
+  "zkp_cluster": {
+    "prover_backend": "local-wasm",
+    "proof_system": "zk-STARK / Noir",
+    "circuit_id": "lumina_order_solvency_v1",
+    "reveal_total_balance": false,
+    "reveal_sender_identity": false,
+    "did_standard": "W3C-DID-Sovereign"
+  },
+  "trading_interface": {
+    "frontend_stack": "Next.js / Rust-Wasm",
+    "dex_routing": {
+      "solana_aggregator": "Jupiter",
+      "evm_rwa_standard": "ERC-1400",
+      "slippage_tolerance_bps": 50
+    },
+    "technical_indicators": {
+      "ema_period": 14,
+      "rsi_period": 14,
+      "candle_type": "japanese_candlesticks",
+      "compute_locally_in_wasm": true
+    },
+    "engines_sequence": [
+      "engine_1_commodities_base",
+      "engine_2_execution_router",
+      "engine_3_settlement_verifier"
+    ]
+  }
+}

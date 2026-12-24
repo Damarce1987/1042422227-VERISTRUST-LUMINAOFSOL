@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { BookOpen, Database, Coins, FileCode2, FileJson, ShieldCheck } from 'lucide-react';
+import { BookOpen, Database, Coins, FileCode2, FileJson, ShieldCheck, Blocks } from 'lucide-react';
 import { ProviderToolsDashboard } from './ProviderToolsDashboard';
 import { LuminaxGlobalReserveLedger } from './LuminaxGlobalReserveLedger';
 import { LuminaFinanceHubLMA } from './LuminaFinanceHubLMA';
 import { DianLedgerExportPanel } from './DianLedgerExportPanel';
 import { DianXmlValidatorPanel } from './DianXmlValidatorPanel';
+import { ZeroTrustChainInspectorPanel } from './ZeroTrustChainInspectorPanel';
 
-type LedgerSubTab = 'accounting' | 'dian_export' | 'xml_validator' | 'reserves' | 'immutable_log' | 'lma_hub';
+type LedgerSubTab = 'accounting' | 'dian_export' | 'xml_validator' | 'zero_trust' | 'reserves' | 'immutable_log' | 'lma_hub';
 
 interface UnifiedLedgerHubProps {
   onPaymentSettled?: () => void;
@@ -58,6 +59,7 @@ export const UnifiedLedgerHub: React.FC<UnifiedLedgerHubProps> = ({
     { id: 'accounting', label: 'Libro Mayor Contable (Ingresos y Egresos)', icon: BookOpen },
     { id: 'dian_export', label: 'Exportación DIAN (XML / JSON)', icon: ShieldCheck },
     { id: 'xml_validator', label: 'Validador XML (Firma DIAN)', icon: FileCode2 },
+    { id: 'zero_trust', label: 'Zero-Trust · Bloques · .SOL · Disco', icon: Blocks },
     { id: 'reserves', label: 'Reservas y Conciliación', icon: Database },
     { id: 'lma_hub', label: 'Libro de Transacciones LMA', icon: Coins },
     ...(immutableLedgerSlot ? [{ id: 'immutable_log', label: 'Bitácora Criptográfica', icon: Database }] as const : [])
@@ -147,6 +149,8 @@ export const UnifiedLedgerHub: React.FC<UnifiedLedgerHubProps> = ({
       {subTab === 'xml_validator' && (
         <DianXmlValidatorPanel initialXml={xmlToValidate} />
       )}
+
+      {subTab === 'zero_trust' && <ZeroTrustChainInspectorPanel />}
 
       {subTab === 'reserves' && <LuminaxGlobalReserveLedger />}
 

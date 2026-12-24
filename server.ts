@@ -70,6 +70,11 @@ import {
   type DianExportScope,
 } from "./src/server/dianLedgerExportEngine";
 import { validateDianXml } from "./src/lib/dianXmlValidator";
+import {
+  anchorBridgeSnapshotToLedger,
+  auditSoliditySource,
+  buildZeroTrustOverview,
+} from "./src/server/zeroTrustAuditEngine";
 
 function openHealthyDatabase(dbFilename: string): Database.Database {
   const dbPath = path.join(process.cwd(), dbFilename);
@@ -8272,6 +8277,38 @@ ${fakeKey}
       res.json({ success: true, ...report });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // =========================================================================
+  // ZERO-TRUST, BLOCKCHAIN EXPLORER, SOLIDITY (.SOL) & DISK / NULL-VISIBILITY
+  // =========================================================================
+  app.get("/api/zero-trust/overview", async (_req, res) => {
+    try {
+      const overview = await buildZeroTrustOverview(db);
+      res.json({ success: true, ...overview });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.post("/api/zero-trust/audit-solidity", (req, res) => {
+    try {
+      const code = req.body?.code;
+      const filename = typeof req.body?.filename === "string" ? req.body.filename : "contract.sol";
+      const report = auditSoliditySource(code, filename);
+      res.json({ success: true, report });
+    } catch (err: any) {
+      res.status(err?.statusCode || 400).json({ success: false, error: err.message });
+    }
+  });
+
+  app.post("/api/zero-trust/connect-bridge-snapshot", (_req, res) => {
+    try {
+      const checkpoint = anchorBridgeSnapshotToLedger(db);
+      res.json({ success: true, checkpoint });
+    } catch (err: any) {
+      res.status(err?.statusCode || 500).json({ success: false, error: err.message });
     }
   });
 
